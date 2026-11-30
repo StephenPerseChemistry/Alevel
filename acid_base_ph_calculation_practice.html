@@ -1,0 +1,2685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acid &amp; Base pH Calculation Practice</title>
+  <style>
+    /* =========================================================================
+       Base & Typography (100% Offline, Black Main Text)
+       ========================================================================= */
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-color: #d1d5db;
+      --border-strong: #9ca3af;
+      --text-main: #000000;
+      --text-muted: #374151;
+      --question-blue: #0055ff;
+      --worked-green: #0a7a28;
+      --worked-green-bg: #f1fbf4;
+      --worked-green-border: #86d99c;
+      --btn-primary: #1d4ed8;
+      --btn-primary-hover: #1e40af;
+      --btn-secondary: #4b5563;
+      --btn-secondary-hover: #374151;
+      --btn-danger: #b91c1c;
+      --btn-danger-hover: #991b1b;
+      --btn-report: #0f766e;
+      --btn-report-hover: #115e59;
+      --correct-bg: #ecfdf5;
+      --correct-border: #10b981;
+      --correct-text: #065f46;
+      --wrong-bg: #fef2f2;
+      --wrong-border: #ef4444;
+      --wrong-text: #991b1b;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* =========================================================================
+       Header & Timer Bar
+       ========================================================================= */
+    .app-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-title-group h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.55rem;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .header-title-group p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    .timer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+
+    .timer-readout {
+      display: flex;
+      flex-direction: column;
+      min-width: 96px;
+      padding-right: 10px;
+      border-right: 1px solid var(--border-color);
+    }
+
+    .timer-readout:last-of-type {
+      border-right: none;
+      padding-right: 4px;
+    }
+
+    .timer-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .timer-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .timer-value.paused {
+      color: var(--warn-text);
+    }
+
+    /* =========================================================================
+       Cards & Sections
+       ========================================================================= */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      color: var(--text-main);
+    }
+
+    .mini-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       Category Toggles Grid
+       ========================================================================= */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .toggle-tile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toggle-tile:hover {
+      border-color: var(--border-strong);
+      background: #eef2f7;
+    }
+
+    .toggle-tile.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .toggle-tile input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: #1d4ed8;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-tile span {
+      font-size: 0.92rem;
+      color: var(--text-main);
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    /* =========================================================================
+       Controls & Switch Toggles
+       ========================================================================= */
+    .controls-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .controls-divider {
+      height: 1px;
+      background: var(--border-color);
+      width: 100%;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: #ffffff;
+      transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.05s ease;
+      min-height: 42px;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--btn-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--btn-primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--btn-secondary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--btn-secondary-hover);
+    }
+
+    .btn-danger {
+      background-color: var(--btn-danger);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--btn-danger-hover);
+    }
+
+    .btn-report {
+      background-color: var(--btn-report);
+    }
+    .btn-report:hover:not(:disabled) {
+      background-color: var(--btn-report-hover);
+    }
+
+    .btn-outline {
+      background-color: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      padding: 6px 12px;
+      min-height: 34px;
+      font-size: 0.85rem;
+    }
+    .btn-outline:hover:not(:disabled) {
+      background-color: #f3f4f6;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      min-height: 34px;
+    }
+
+    /* Inline Switch Pill */
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-main);
+      min-height: 42px;
+    }
+
+    .switch-input {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: #cbd5e1;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+      margin: 0;
+    }
+
+    .switch-input::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease;
+    }
+
+    .switch-input:checked {
+      background: #1d4ed8;
+    }
+
+    .switch-input:checked::after {
+      transform: translateX(18px);
+    }
+
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #eef2f7;
+      border: 1px solid var(--border-color);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* =========================================================================
+       Warning Banner
+       ========================================================================= */
+    .warning-banner {
+      display: none;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin-bottom: 18px;
+    }
+
+    .warning-banner.visible {
+      display: block;
+    }
+
+    /* =========================================================================
+       Question & Answer Area
+       ========================================================================= */
+    .hidden {
+      display: none !important;
+    }
+
+    .category-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      margin-bottom: 12px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #1e3a8a;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid #c7d2fe;
+    }
+
+    /* Question generated MUST be in bright blue */
+    .question-text {
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: var(--question-blue);
+      margin: 0 0 18px 0;
+      line-height: 1.5;
+    }
+
+    .working-group {
+      margin-bottom: 16px;
+    }
+
+    .working-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .working-textarea {
+      width: 100%;
+      min-height: 105px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      color: var(--text-main);
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .working-textarea::placeholder {
+      color: #9ca3af;
+      font-style: italic;
+    }
+
+    .working-textarea:focus {
+      outline: 2px solid #2563eb;
+      outline-offset: 1px;
+      border-color: #2563eb;
+    }
+
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .answer-row label {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .answer-input {
+      width: 170px;
+      padding: 10px 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+    }
+
+    .answer-input:focus {
+      outline: 2px solid #2563eb;
+      outline-offset: 1px;
+      border-color: #2563eb;
+    }
+
+    .answer-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Feedback Banner */
+    .feedback-banner {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 1rem;
+      border: 1px solid transparent;
+    }
+
+    .feedback-banner.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+    }
+
+    .feedback-banner.incorrect {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    /* Worked Answer MUST be in green */
+    .worked-card {
+      margin-top: 18px;
+      background: var(--worked-green-bg);
+      border: 1px solid var(--worked-green-border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      color: var(--worked-green);
+    }
+
+    .worked-card h3 {
+      margin: 0 0 12px 0;
+      font-size: 1.08rem;
+      color: var(--worked-green);
+      border-bottom: 1px solid var(--worked-green-border);
+      padding-bottom: 8px;
+    }
+
+    .worked-body {
+      color: var(--worked-green);
+      font-size: 0.96rem;
+      line-height: 1.6;
+    }
+
+    .worked-step {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #b7e4c4;
+    }
+
+    .worked-step:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .worked-step-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--worked-green);
+    }
+
+    .worked-eq-words {
+      font-style: italic;
+      margin: 2px 0;
+      color: var(--worked-green);
+    }
+
+    .worked-eq-nums {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.93rem;
+      margin: 3px 0 0 0;
+      color: var(--worked-green);
+      word-break: break-word;
+    }
+
+    .worked-decision {
+      background: #e3f7e8;
+      border-left: 4px solid var(--worked-green);
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin: 12px 0;
+      color: var(--worked-green);
+    }
+
+    .worked-decision strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* =========================================================================
+       Report Preview Modal
+       ========================================================================= */
+    .report-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 1000;
+      padding: 16px;
+      overflow-y: auto;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .report-modal-overlay.visible {
+      display: flex;
+    }
+
+    .report-modal-card {
+      background: #ffffff;
+      color: var(--text-main);
+      width: 100%;
+      max-width: 920px;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      margin: 12px auto;
+    }
+
+    .report-modal-toolbar {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .report-modal-tip {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      flex: 1 1 280px;
+    }
+
+    .report-modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .report-modal-body {
+      padding: 24px;
+      color: var(--text-main);
+    }
+
+    /* =========================================================================
+       Report Document Styling (Shared between Modal & Print Area)
+       ========================================================================= */
+    .report-doc h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.5rem;
+      color: #000000;
+    }
+
+    .report-meta {
+      font-size: 0.9rem;
+      color: #374151;
+      margin-bottom: 18px;
+    }
+
+    .report-summary-box {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      background: #f8fafc;
+      margin-bottom: 20px;
+      page-break-inside: avoid;
+    }
+
+    .report-summary-box h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.15rem;
+      color: #000000;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 6px;
+    }
+
+    .report-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .report-kpi {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .report-kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      color: #4b5563;
+      font-weight: 600;
+    }
+
+    .report-kpi-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #000000;
+      margin-top: 2px;
+    }
+
+    .report-selected-types {
+      font-size: 0.9rem;
+      margin: 0 0 14px 0;
+      color: #000000;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+
+    .report-table th,
+    .report-table td {
+      border: 1px solid var(--border-color);
+      padding: 7px 10px;
+      text-align: left;
+      color: #000000;
+    }
+
+    .report-table th {
+      background: #eef2f7;
+      font-weight: 700;
+    }
+
+    .report-table td.num,
+    .report-table th.num {
+      text-align: center;
+      width: 80px;
+    }
+
+    .report-questions-heading {
+      font-size: 1.18rem;
+      margin: 22px 0 12px 0;
+      color: #000000;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 4px;
+    }
+
+    .report-item {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+
+    .report-item-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 0.86rem;
+    }
+
+    .report-status-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .report-status-badge.correct {
+      background: var(--correct-bg);
+      color: var(--correct-text);
+      border: 1px solid var(--correct-border);
+    }
+
+    .report-status-badge.incorrect {
+      background: var(--wrong-bg);
+      color: var(--wrong-text);
+      border: 1px solid var(--wrong-border);
+    }
+
+    .report-status-badge.skipped {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .report-item-question {
+      color: var(--question-blue);
+      font-weight: 700;
+      font-size: 1.02rem;
+      margin: 0 0 10px 0;
+    }
+
+    .report-student-work {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      color: #000000;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .report-student-work-label {
+      font-weight: 700;
+      font-size: 0.84rem;
+      margin-bottom: 4px;
+      color: #000000;
+    }
+
+    .report-answers-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.92rem;
+      color: #000000;
+    }
+
+    .report-worked-block {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--worked-green-bg);
+      border: 1px solid var(--worked-green-border);
+      border-radius: 8px;
+      color: var(--worked-green);
+      font-size: 0.88rem;
+    }
+
+    .report-worked-block-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--worked-green-border);
+      padding-bottom: 4px;
+      color: var(--worked-green);
+    }
+
+    /* Hidden off-screen print container */
+    #report-print-area {
+      display: none;
+    }
+
+    /* =========================================================================
+       Print / Save as PDF Rules
+       ========================================================================= */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .app-container,
+      .report-modal-overlay {
+        display: none !important;
+      }
+
+      #report-print-area {
+        display: block !important;
+        width: 100%;
+        color: #000000;
+      }
+
+      .report-item,
+      .report-summary-box {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+
+    /* =========================================================================
+       Responsive Adjustments
+       ========================================================================= */
+    @media (max-width: 640px) {
+      body {
+        padding: 10px;
+      }
+      .app-header,
+      .card {
+        padding: 16px;
+      }
+      .question-text {
+        font-size: 1.08rem;
+      }
+      .timer-bar {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .answer-input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- =======================================================================
+         Header & Timer Section
+         ======================================================================= -->
+    <header class="app-header">
+      <div class="header-title-group">
+        <h1>Acid &amp; Base pH Calculation Practice</h1>
+        <p>Select question categories below, generate random calculations, and check full step-by-step working offline.</p>
+      </div>
+
+      <div class="timer-bar" aria-label="Session and question timers">
+        <div class="timer-readout">
+          <span class="timer-label">Session Time</span>
+          <span class="timer-value" id="timer-session">00:00</span>
+        </div>
+        <div class="timer-readout">
+          <span class="timer-label">Question Split</span>
+          <span class="timer-value" id="timer-split">00:00</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-pause" disabled>Pause</button>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         Category Selection Toggles
+         ======================================================================= -->
+    <section class="card" aria-labelledby="categories-heading">
+      <div class="section-header">
+        <h2 id="categories-heading">Question Categories</h2>
+        <div class="mini-actions">
+          <button type="button" class="btn btn-outline" id="btn-select-all">Select All</button>
+          <button type="button" class="btn btn-outline" id="btn-deselect-all">Deselect All</button>
+        </div>
+      </div>
+
+      <div id="category-grid" class="category-grid">
+        <!-- Populated dynamically by script -->
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         Main Controls & Report Toolbar
+         ======================================================================= -->
+    <section class="card controls-section" aria-label="Practice controls">
+      <div class="controls-row">
+        <button type="button" class="btn btn-primary" id="btn-generate">Generate Question</button>
+        <button type="button" class="btn btn-secondary" id="btn-skip" disabled>Skip Question</button>
+        <button type="button" class="btn btn-danger" id="btn-reset">Reset</button>
+
+        <label class="switch-label" for="toggle-show-type">
+          <input type="checkbox" class="switch-input" id="toggle-show-type">
+          <span>Show question type</span>
+        </label>
+      </div>
+
+      <div class="controls-divider"></div>
+
+      <div class="controls-row">
+        <button type="button" class="btn btn-report" id="btn-run-report">Run Report (PDF)</button>
+
+        <label class="switch-label" for="toggle-include-working">
+          <input type="checkbox" class="switch-input" id="toggle-include-working">
+          <span>Include worked answers in report</span>
+        </label>
+
+        <span class="session-pill" id="session-count-badge">Session: 0 completed</span>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         Warning / Status Banner (No alert() dialogs)
+         ======================================================================= -->
+    <div id="warning-banner" class="warning-banner" role="alert"></div>
+
+    <!-- =======================================================================
+         Active Question, Optional Working Box, Answer Input & Worked Solution
+         ======================================================================= -->
+    <main id="question-card" class="card hidden" aria-live="polite">
+      <span id="category-badge" class="category-badge hidden"></span>
+
+      <p id="question-text" class="question-text"></p>
+
+      <div class="working-group">
+        <label for="working-input" class="working-label">Your Working</label>
+        <textarea
+          id="working-input"
+          class="working-textarea"
+          placeholder="optional box for working"
+          spellcheck="false"
+        ></textarea>
+      </div>
+
+      <div class="answer-row">
+        <label for="answer-input">Your pH Answer:</label>
+        <input
+          type="number"
+          id="answer-input"
+          class="answer-input"
+          step="0.01"
+          placeholder="e.g. 2.45"
+          inputmode="decimal"
+        >
+        <button type="button" class="btn btn-primary" id="btn-submit">Submit Answer</button>
+        <span class="answer-hint">(Give your answer to 2 decimal places)</span>
+      </div>
+
+      <div id="feedback-banner" class="feedback-banner hidden"></div>
+
+      <div id="worked-solution-card" class="worked-card hidden">
+        <h3>Worked Solution</h3>
+        <div id="worked-solution-body" class="worked-body"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       On-Screen Report Preview Modal (Print dialog only opens on button click)
+       ========================================================================= -->
+  <div id="report-modal" class="report-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="report-modal-card">
+      <div class="report-modal-toolbar">
+        <div class="report-modal-tip" id="report-modal-title">
+          <strong>Session Report Preview</strong> &mdash; Click <strong>Save as PDF / Print</strong> when ready, then choose <strong>Save as PDF</strong> as the destination.
+        </div>
+        <div class="report-modal-actions">
+          <button type="button" class="btn btn-report" id="btn-print-pdf">Save as PDF / Print</button>
+          <button type="button" class="btn btn-secondary" id="btn-close-report">Close</button>
+        </div>
+      </div>
+      <div id="report-preview-body" class="report-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       Dedicated Print / PDF Output Container
+       ========================================================================= -->
+  <div id="report-print-area" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =======================================================================
+         Constants & Chemical Data
+         ======================================================================= */
+      const KW = 1.0e-14;
+      const MR_NAOH = 40.0; // Na (23.0) + O (16.0) + H (1.0)
+      const PH_TOLERANCE = 0.03; // Allows minor 3 s.f. intermediate rounding
+
+      const STRONG_ACIDS = [
+        { name: "Hydrochloric Acid", formula: "HCl" },
+        { name: "Nitric Acid", formula: "HNO3" }
+      ];
+
+      // Weak acids paired with their exact Ka and corresponding sodium conjugate base
+      // Molar masses use standard school Ar: C=12.0, H=1.0, O=16.0, N=14.0, Na=23.0
+      const WEAK_ACIDS = [
+        {
+          name: "Ethanoic Acid",
+          ka: 1.8e-5,
+          kaDisplay: "1.8 × 10⁻⁵",
+          saltName: "sodium ethanoate",
+          saltFormula: "CH₃COONa",
+          saltMr: 82.0
+        },
+        {
+          name: "Benzoic Acid",
+          ka: 6.3e-5,
+          kaDisplay: "6.3 × 10⁻⁵",
+          saltName: "sodium benzoate",
+          saltFormula: "C₆H₅COONa",
+          saltMr: 144.0
+        },
+        {
+          name: "Propanoic Acid",
+          ka: 1.3e-5,
+          kaDisplay: "1.3 × 10⁻⁵",
+          saltName: "sodium Propanoate",
+          saltFormula: "C₂H₅COONa",
+          saltMr: 96.0
+        },
+        {
+          name: "Methanoic Acid",
+          ka: 1.8e-4,
+          kaDisplay: "1.8 × 10⁻⁴",
+          saltName: "Sodium Methanoate",
+          saltFormula: "HCOONa",
+          saltMr: 68.0
+        },
+        {
+          name: "Nitrous Acid",
+          ka: 4.0e-4,
+          kaDisplay: "4.0 × 10⁻⁴",
+          saltName: "Sodium Nitrate(III)",
+          saltFormula: "NaNO₂",
+          saltMr: 69.0
+        },
+        {
+          name: "Lactic Acid",
+          ka: 8.3e-4,
+          kaDisplay: "8.3 × 10⁻⁴",
+          saltName: "Sodium Lactate",
+          saltFormula: "C₃H₅O₃Na",
+          saltMr: 112.0
+        }
+      ];
+
+      const CATEGORIES = [
+        { id: "strong_acid", label: "Strong acid" },
+        { id: "strong_acid_dilution", label: "Strong acid with dilution" },
+        { id: "strong_acid_solid_base", label: "Strong acid with solid strong base" },
+        { id: "strong_acid_aq_base", label: "Strong acid with aqueous strong base" },
+        { id: "weak_acid", label: "Weak acid" },
+        { id: "weak_acid_dilution", label: "Weak acid with dilution" },
+        { id: "weak_acid_solid_base", label: "Weak acid with solid strong base" },
+        { id: "weak_acid_aq_base", label: "Weak acid with aqueous strong base" },
+        { id: "weak_acid_solid_conj", label: "Weak acid with solid conjugate base" },
+        { id: "weak_acid_aq_conj", label: "Weak acid with aqueous conjugate base" },
+        { id: "strong_base", label: "Strong base" },
+        { id: "strong_base_dilution", label: "Strong base with dilution" }
+      ];
+
+      /* =======================================================================
+         Application State
+         ======================================================================= */
+      const state = {
+        selectedCategories: new Set(CATEGORIES.map(function (c) { return c.id; })),
+        currentQuestion: null,
+        isSubmitted: false,
+        sessionHistory: [],
+        timer: {
+          sessionElapsedMs: 0,
+          splitElapsedMs: 0,
+          lastTickTs: 0,
+          isRunning: false,
+          isPaused: false,
+          intervalId: null
+        }
+      };
+
+      /* =======================================================================
+         DOM References
+         ======================================================================= */
+      const dom = {
+        timerSession: document.getElementById("timer-session"),
+        timerSplit: document.getElementById("timer-split"),
+        btnPause: document.getElementById("btn-pause"),
+        categoryGrid: document.getElementById("category-grid"),
+        btnSelectAll: document.getElementById("btn-select-all"),
+        btnDeselectAll: document.getElementById("btn-deselect-all"),
+        btnGenerate: document.getElementById("btn-generate"),
+        btnSkip: document.getElementById("btn-skip"),
+        btnReset: document.getElementById("btn-reset"),
+        toggleShowType: document.getElementById("toggle-show-type"),
+        btnRunReport: document.getElementById("btn-run-report"),
+        toggleIncludeWorking: document.getElementById("toggle-include-working"),
+        sessionCountBadge: document.getElementById("session-count-badge"),
+        warningBanner: document.getElementById("warning-banner"),
+        questionCard: document.getElementById("question-card"),
+        categoryBadge: document.getElementById("category-badge"),
+        questionText: document.getElementById("question-text"),
+        workingInput: document.getElementById("working-input"),
+        answerInput: document.getElementById("answer-input"),
+        btnSubmit: document.getElementById("btn-submit"),
+        feedbackBanner: document.getElementById("feedback-banner"),
+        workedSolutionCard: document.getElementById("worked-solution-card"),
+        workedSolutionBody: document.getElementById("worked-solution-body"),
+        reportModal: document.getElementById("report-modal"),
+        reportPreviewBody: document.getElementById("report-preview-body"),
+        btnPrintPdf: document.getElementById("btn-print-pdf"),
+        btnCloseReport: document.getElementById("btn-close-report"),
+        reportPrintArea: document.getElementById("report-print-area")
+      };
+
+      /* =======================================================================
+         Random Variable Generators (Within Specified Bounds)
+         ======================================================================= */
+      function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function randomChoice(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      // General concentration: 0.1 M to 2.0 M in increments of 0.1 M
+      function randomConc() {
+        return Number((randomInt(1, 20) * 0.1).toFixed(1));
+      }
+
+      // General volume: 100 ml to 1000 ml in increments of 20 ml
+      function randomVol() {
+        return randomInt(5, 50) * 20;
+      }
+
+      // Strong acid + solid NaOH: 5 g to 20 g in increments of 1 g
+      function randomSolidBaseMass() {
+        return randomInt(5, 20);
+      }
+
+      // Weak acid + solid NaOH: 1 g to 20 g in increments of 1 g (higher buffer likelihood)
+      function randomWeakAcidSolidBaseMass() {
+        return randomInt(1, 20);
+      }
+
+      // Weak acid + aqueous NaOH: NaOH volume 100 ml to 700 ml (step 20 ml)
+      function randomWeakAcidAqBaseVol() {
+        return randomInt(5, 35) * 20;
+      }
+
+      // Weak acid + aqueous NaOH: NaOH concentration 0.1 M to 1.0 M (step 0.1 M)
+      function randomWeakAcidAqBaseConc() {
+        return Number((randomInt(1, 10) * 0.1).toFixed(1));
+      }
+
+      // Solid conjugate base mass: 10 g to 150 g in increments of 1 g
+      function randomSolidConjMass() {
+        return randomInt(10, 150);
+      }
+
+      /* =======================================================================
+         Formatting & HTML Helpers
+         ======================================================================= */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function fmtConc(c) {
+        return c.toFixed(1);
+      }
+
+      function fmtDm3(ml) {
+        return (ml / 1000).toFixed(3).replace(/0+$/, "").replace(/\.$/, ".0");
+      }
+
+      function fmtNum(val) {
+        if (val === 0) return "0";
+        const abs = Math.abs(val);
+        if (abs < 1e-3 || abs >= 1e4) {
+          const parts = val.toExponential(3).split("e");
+          const exp = parseInt(parts[1], 10);
+          return parts[0] + " × 10^(" + exp + ")";
+        }
+        return Number(val.toPrecision(4)).toString();
+      }
+
+      function formatDuration(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const mm = String(mins).padStart(2, "0");
+        const ss = String(secs).padStart(2, "0");
+        if (hrs > 0) {
+          return String(hrs).padStart(2, "0") + ":" + mm + ":" + ss;
+        }
+        return mm + ":" + ss;
+      }
+
+      /** Build a single worked-solution step showing word equation before numerical substitution */
+      function buildStepHtml(stepNum, title, wordEquation, numericSubstitution) {
+        return (
+          '<div class="worked-step">' +
+            '<div class="worked-step-title">Step ' + stepNum + ": " + escapeHtml(title) + "</div>" +
+            '<div class="worked-eq-words">Equation in words: ' + escapeHtml(wordEquation) + "</div>" +
+            '<div class="worked-eq-nums">' + escapeHtml(numericSubstitution) + "</div>" +
+          "</div>"
+        );
+      }
+
+      /** Build a highlighted explanation block explaining which calculation route is required */
+      function buildDecisionHtml(heading, explanation) {
+        return (
+          '<div class="worked-decision">' +
+            "<strong>" + escapeHtml(heading) + "</strong>" +
+            "<span>" + escapeHtml(explanation) + "</span>" +
+          "</div>"
+        );
+      }
+
+      /* =======================================================================
+         Question Generators (All 12 Categories)
+         ======================================================================= */
+
+      // 1. Strong acid
+      function genStrongAcid() {
+        const acid = randomChoice(STRONG_ACIDS);
+        const vol = randomVol();
+        const conc = randomConc();
+        const ph = -Math.log10(conc);
+
+        const question = "Calculate the pH of " + vol + " ml of " + fmtConc(conc) + " M of " + acid.name;
+
+        const workingHtml =
+          buildStepHtml(
+            1,
+            "Identify the hydrogen ion concentration",
+            "Concentration of H⁺ ions = Concentration of strong monoprotic acid (complete dissociation; volume does not change concentration)",
+            "[H⁺] = " + fmtConc(conc) + " mol dm⁻³"
+          ) +
+          buildStepHtml(
+            2,
+            "Calculate pH",
+            "pH = −log₁₀(concentration of H⁺ ions)",
+            "pH = −log₁₀(" + fmtConc(conc) + ") = " + ph.toFixed(2)
+          );
+
+        return { categoryId: "strong_acid", categoryLabel: "Strong acid", question: question, answer: ph, workingHtml: workingHtml };
+      }
+
+      // 2. Strong acid with dilution
+      function genStrongAcidDilution() {
+        const acid = randomChoice(STRONG_ACIDS);
+        const v1 = randomVol();
+        const c1 = randomConc();
+        const vWater = randomVol();
+        const vTotal = v1 + vWater;
+        const c2 = (c1 * v1) / vTotal;
+        const ph = -Math.log10(c2);
+
+        const question =
+          "Calculate the pH when " + v1 + " ml of " + fmtConc(c1) + " M of " + acid.name +
+          " is mixed with " + vWater + " ml of water";
+
+        const workingHtml =
+          buildStepHtml(
+            1,
+            "Calculate total volume after dilution",
+            "Total volume = Volume of acid + Volume of water",
+            "Total volume = " + v1 + " ml + " + vWater + " ml = " + vTotal + " ml (" + fmtDm3(vTotal) + " dm³)"
+          ) +
+          buildStepHtml(
+            2,
+            "Calculate diluted concentration of H⁺ ions",
+            "New concentration of H⁺ = (Initial concentration × Initial volume) ÷ Total volume",
+            "[H⁺] = (" + fmtConc(c1) + " × " + v1 + ") ÷ " + vTotal + " = " + fmtNum(c2) + " mol dm⁻³"
+          ) +
+          buildStepHtml(
+            3,
+            "Calculate pH",
+            "pH = −log₁₀(concentration of H⁺ ions)",
+            "pH = −log₁₀(" + fmtNum(c2) + ") = " + ph.toFixed(2)
+          );
+
+        return { categoryId: "strong_acid_dilution", categoryLabel: "Strong acid with dilution", question: question, answer: ph, workingHtml: workingHtml };
+      }
+
+      // 3. Strong acid with solid strong base
+      function genStrongAcidSolidStrongBase() {
+        const acid = randomChoice(STRONG_ACIDS);
+        const vol = randomVol();
+        const conc = randomConc();
+        const mass = randomSolidBaseMass();
+        const vDm3 = vol / 1000;
+        const nAcid = conc * vDm3;
+        const nBase = mass / MR_NAOH;
+
+        const question =
+          "Calculate the pH when " + vol + " ml of " + fmtConc(conc) + " M of " + acid.name +
+          " is mixed with " + mass + " g of Sodium Hydroxide";
+
+        let workingHtml =
+          buildStepHtml(
+            1,
+            "Calculate moles of strong acid (H⁺)",
+            "Moles of acid = Concentration of acid × (Volume in ml ÷ 1000)",
+            "n(H⁺) = " + fmtConc(conc) + " × (" + vol + " ÷ 1000) = " + fmtNum(nAcid) + " mol"
+          ) +
+          buildStepHtml(
+            2,
+            "Calculate moles of solid Sodium Hydroxide (OH⁻)",
+            "Moles of NaOH = Mass of NaOH ÷ Molar mass of NaOH (Mr = 40.0 g mol⁻¹)",
+            "n(OH⁻) = " + mass + " ÷ 40.0 = " + fmtNum(nBase) + " mol"
+          );
+
+        let ph;
+        const diff = nAcid - nBase;
+
+        if (Math.abs(diff) < 1e-9) {
+          ph = 7.0;
+          workingHtml +=
+            buildDecisionHtml(
+              "Why an exact neutralisation (equivalence) calculation is needed:",
+              "Moles of H⁺ (" + fmtNum(nAcid) + " mol) equal moles of OH⁻ (" + fmtNum(nBase) + " mol). " +
+              "Both the strong acid and strong base completely neutralise each other to form water and a neutral salt, so neither H⁺ nor OH⁻ is in excess."
+            ) +
+            buildStepHtml(
+              3,
+              "Determine pH at neutral equivalence",
+              "At 298 K for a neutral solution, concentration of H⁺ = √(ionic product of water, Kw) and pH = −log₁₀(concentration of H⁺)",
+              "[H⁺] = 1.0 × 10^(-7) mol dm⁻³ → pH = −log₁₀(1.0 × 10^(-7)) = 7.00"
+            );
+        } else if (diff > 0) {
+          const nExcess = diff;
+          const hConc = nExcess / vDm3;
+          ph = -Math.log10(hConc);
+          workingHtml +=
+            buildDecisionHtml(
+              "Why an excess strong acid calculation is needed:",
+              "Moles of H⁺ (" + fmtNum(nAcid) + " mol) are greater than moles of OH⁻ (" + fmtNum(nBase) + " mol). " +
+              "All OH⁻ is neutralised and unreacted strong acid remains, so the excess [H⁺] directly determines the pH."
+            ) +
+            buildStepHtml(
+              3,
+              "Calculate moles of excess H⁺ ions",
+              "Moles of excess H⁺ = Moles of acid − Moles of base",
+              "n(excess H⁺) = " + fmtNum(nAcid) + " − " + fmtNum(nBase) + " = " + fmtNum(nExcess) + " mol"
+            ) +
+            buildStepHtml(
+              4,
+              "Calculate concentration of excess H⁺ ions (volume unchanged by solid addition)",
+              "Concentration of excess H⁺ = Moles of excess H⁺ ÷ Volume of solution in dm³",
+              "[H⁺] = " + fmtNum(nExcess) + " ÷ " + fmtDm3(vol) + " = " + fmtNum(hConc) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              5,
+              "Calculate pH",
+              "pH = −log₁₀(concentration of H⁺ ions)",
+              "pH = −log₁₀(" + fmtNum(hConc) + ") = " + ph.toFixed(2)
+            );
+        } else {
+          const nExcess = -diff;
+          const ohConc = nExcess / vDm3;
+          const hConc = KW / ohConc;
+          ph = -Math.log10(hConc);
+          workingHtml +=
+            buildDecisionHtml(
+              "Why an excess strong base (Kw) calculation is needed:",
+              "Moles of OH⁻ (" + fmtNum(nBase) + " mol) are greater than moles of H⁺ (" + fmtNum(nAcid) + " mol). " +
+              "All H⁺ is neutralised and unreacted strong base remains, so we must find excess [OH⁻] and use Kw to calculate [H⁺] and pH."
+            ) +
+            buildStepHtml(
+              3,
+              "Calculate moles of excess OH⁻ ions",
+              "Moles of excess OH⁻ = Moles of base − Moles of acid",
+              "n(excess OH⁻) = " + fmtNum(nBase) + " − " + fmtNum(nAcid) + " = " + fmtNum(nExcess) + " mol"
+            ) +
+            buildStepHtml(
+              4,
+              "Calculate concentration of excess OH⁻ ions (volume unchanged by solid addition)",
+              "Concentration of excess OH⁻ = Moles of excess OH⁻ ÷ Volume of solution in dm³",
+              "[OH⁻] = " + fmtNum(nExcess) + " ÷ " + fmtDm3(vol) + " = " + fmtNum(ohConc) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              5,
+              "Calculate concentration of H⁺ ions using Kw",
+              "Concentration of H⁺ = Ionic product of water (Kw) ÷ Concentration of OH⁻",
+              "[H⁺] = (1.0 × 10^(-14)) ÷ " + fmtNum(ohConc) + " = " + fmtNum(hConc) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              6,
+              "Calculate pH",
+              "pH = −log₁₀(concentration of H⁺ ions)",
+              "pH = −log₁₀(" + fmtNum(hConc) + ") = " + ph.toFixed(2)
+            );
+        }
+
+        return { categoryId: "strong_acid_solid_base", categoryLabel: "Strong acid with solid strong base", question: question, answer: ph, workingHtml: workingHtml };
+      }
+
+      // 4. Strong acid with aqueous strong base
+      function genStrongAcidAqStrongBase() {
+        const acid = randomChoice(STRONG_ACIDS);
+        const vAcid = randomVol();
+        const cAcid = randomConc();
+        const vBase = randomVol();
+        const cBase = randomConc();
+
+        const nAcid = cAcid * (vAcid / 1000);
+        const nBase = cBase * (vBase / 1000);
+        const vTotalMl = vAcid + vBase;
+        const vTotalDm3 = vTotalMl / 1000;
+
+        const question =
+          "Calculate the pH when " + vAcid + " ml of " + fmtConc(cAcid) + " M of " + acid.name +
+          " is mixed with " + vBase + " ml of " + fmtConc(cBase) + " M of Sodium Hydroxide";
+
+        let workingHtml =
+          buildStepHtml(
+            1,
+            "Calculate moles of strong acid (H⁺)",
+            "Moles of acid = Concentration of acid × (Volume of acid in ml ÷ 1000)",
+            "n(H⁺) = " + fmtConc(cAcid) + " × (" + vAcid + " ÷ 1000) = " + fmtNum(nAcid) + " mol"
+          ) +
+          buildStepHtml(
+            2,
+            "Calculate moles of aqueous Sodium Hydroxide (OH⁻)",
+            "Moles of base = Concentration of base × (Volume of base in ml ÷ 1000)",
+            "n(OH⁻) = " + fmtConc(cBase) + " × (" + vBase + " ÷ 1000) = " + fmtNum(nBase) + " mol"
+          ) +
+          buildStepHtml(
+            3,
+            "Calculate total volume of the mixture",
+            "Total volume = Volume of acid + Volume of base",
+            "Total volume = " + vAcid + " ml + " + vBase + " ml = " + vTotalMl + " ml (" + fmtDm3(vTotalMl) + " dm³)"
+          );
+
+        let ph;
+        const diff = nAcid - nBase;
+
+        if (Math.abs(diff) < 1e-9) {
+          ph = 7.0;
+          workingHtml +=
+            buildDecisionHtml(
+              "Why an exact neutralisation (equivalence) calculation is needed:",
+              "Moles of H⁺ (" + fmtNum(nAcid) + " mol) equal moles of OH⁻ (" + fmtNum(nBase) + " mol). " +
+              "Complete neutralisation leaves a neutral aqueous salt solution with neither H⁺ nor OH⁻ in excess."
+            ) +
+            buildStepHtml(
+              4,
+              "Determine pH at neutral equivalence",
+              "At 298 K for a neutral solution, pH = −log₁₀(1.0 × 10⁻⁷)",
+              "pH = 7.00"
+            );
+        } else if (diff > 0) {
+          const nExcess = diff;
+          const hConc = nExcess / vTotalDm3;
+          ph = -Math.log10(hConc);
+          workingHtml +=
+            buildDecisionHtml(
+              "Why an excess strong acid calculation is needed:",
+              "Moles of H⁺ (" + fmtNum(nAcid) + " mol) exceed moles of OH⁻ (" + fmtNum(nBase) + " mol). " +
+              "All OH⁻ is neutralised and excess strong acid remains in the combined volume, so excess [H⁺] determines the pH."
+            ) +
+            buildStepHtml(
+              4,
+              "Calculate moles of excess H⁺ ions",
+              "Moles of excess H⁺ = Moles of acid − Moles of base",
+              "n(excess H⁺) = " + fmtNum(nAcid) + " − " + fmtNum(nBase) + " = " + fmtNum(nExcess) + " mol"
+            ) +
+            buildStepHtml(
+              5,
+              "Calculate concentration of excess H⁺ ions in the total volume",
+              "Concentration of excess H⁺ = Moles of excess H⁺ ÷ Total volume in dm³",
+              "[H⁺] = " + fmtNum(nExcess) + " ÷ " + fmtDm3(vTotalMl) + " = " + fmtNum(hConc) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              6,
+              "Calculate pH",
+              "pH = −log₁₀(concentration of H⁺ ions)",
+              "pH = −log₁₀(" + fmtNum(hConc) + ") = " + ph.toFixed(2)
+            );
+        } else {
+          const nExcess = -diff;
+          const ohConc = nExcess / vTotalDm3;
+          const hConc = KW / ohConc;
+          ph = -Math.log10(hConc);
+          workingHtml +=
+            buildDecisionHtml(
+              "Why an excess strong base (Kw) calculation is needed:",
+              "Moles of OH⁻ (" + fmtNum(nBase) + " mol) exceed moles of H⁺ (" + fmtNum(nAcid) + " mol). " +
+              "All H⁺ is neutralised and excess OH⁻ remains in the combined volume, so we find excess [OH⁻] and use Kw to get [H⁺]."
+            ) +
+            buildStepHtml(
+              4,
+              "Calculate moles of excess OH⁻ ions",
+              "Moles of excess OH⁻ = Moles of base − Moles of acid",
+              "n(excess OH⁻) = " + fmtNum(nBase) + " − " + fmtNum(nAcid) + " = " + fmtNum(nExcess) + " mol"
+            ) +
+            buildStepHtml(
+              5,
+              "Calculate concentration of excess OH⁻ ions in the total volume",
+              "Concentration of excess OH⁻ = Moles of excess OH⁻ ÷ Total volume in dm³",
+              "[OH⁻] = " + fmtNum(nExcess) + " ÷ " + fmtDm3(vTotalMl) + " = " + fmtNum(ohConc) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              6,
+              "Calculate concentration of H⁺ ions using Kw",
+              "Concentration of H⁺ = Ionic product of water (Kw) ÷ Concentration of OH⁻",
+              "[H⁺] = (1.0 × 10^(-14)) ÷ " + fmtNum(ohConc) + " = " + fmtNum(hConc) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              7,
+              "Calculate pH",
+              "pH = −log₁₀(concentration of H⁺ ions)",
+              "pH = −log₁₀(" + fmtNum(hConc) + ") = " + ph.toFixed(2)
+            );
+        }
+
+        return { categoryId: "strong_acid_aq_base", categoryLabel: "Strong acid with aqueous strong base", question: question, answer: ph, workingHtml: workingHtml };
+      }
+
+      // 5. Weak acid
+      function genWeakAcid() {
+        const wa = randomChoice(WEAK_ACIDS);
+        const vol = randomVol();
+        const conc = randomConc();
+        const hConc = Math.sqrt(wa.ka * conc);
+        const ph = -Math.log10(hConc);
+
+        const question =
+          "Calculate the pH of " + vol + " ml of " + fmtConc(conc) + " M of " + wa.name +
+          " with Ka of " + wa.kaDisplay;
+
+        const workingHtml =
+          buildStepHtml(
+            1,
+            "Calculate concentration of H⁺ ions using the weak acid approximation",
+            "Concentration of H⁺ = √(Acid dissociation constant Ka × Concentration of weak acid) [assuming [H⁺] = [A⁻] and negligible dissociation]",
+            "[H⁺] = √(" + fmtNum(wa.ka) + " × " + fmtConc(conc) + ") = " + fmtNum(hConc) + " mol dm⁻³"
+          ) +
+          buildStepHtml(
+            2,
+            "Calculate pH",
+            "pH = −log₁₀(concentration of H⁺ ions)",
+            "pH = −log₁₀(" + fmtNum(hConc) + ") = " + ph.toFixed(2)
+          );
+
+        return { categoryId: "weak_acid", categoryLabel: "Weak acid", question: question, answer: ph, workingHtml: workingHtml };
+      }
+
+      // 6. Weak acid with dilution
+      function genWeakAcidDilution() {
+        const wa = randomChoice(WEAK_ACIDS);
+        const v1 = randomVol();
+        const c1 = randomConc();
+        const vWater = randomVol();
+        const vTotal = v1 + vWater;
+        const c2 = (c1 * v1) / vTotal;
+        const hConc = Math.sqrt(wa.ka * c2);
+        const ph = -Math.log10(hConc);
+
+        const question =
+          "Calculate the pH when " + v1 + " ml of " + fmtConc(c1) + " M of " + wa.name +
+          " with Ka of " + wa.kaDisplay + " is mixed with " + vWater + " ml of water";
+
+        const workingHtml =
+          buildStepHtml(
+            1,
+            "Calculate total volume after dilution",
+            "Total volume = Volume of weak acid + Volume of water",
+            "Total volume = " + v1 + " ml + " + vWater + " ml = " + vTotal + " ml (" + fmtDm3(vTotal) + " dm³)"
+          ) +
+          buildStepHtml(
+            2,
+            "Calculate diluted concentration of the weak acid",
+            "Diluted concentration of weak acid = (Initial concentration × Initial volume) ÷ Total volume",
+            "[HA] = (" + fmtConc(c1) + " × " + v1 + ") ÷ " + vTotal + " = " + fmtNum(c2) + " mol dm⁻³"
+          ) +
+          buildStepHtml(
+            3,
+            "Calculate concentration of H⁺ ions using Ka",
+            "Concentration of H⁺ = √(Acid dissociation constant Ka × Diluted concentration of weak acid)",
+            "[H⁺] = √(" + fmtNum(wa.ka) + " × " + fmtNum(c2) + ") = " + fmtNum(hConc) + " mol dm⁻³"
+          ) +
+          buildStepHtml(
+            4,
+            "Calculate pH",
+            "pH = −log₁₀(concentration of H⁺ ions)",
+            "pH = −log₁₀(" + fmtNum(hConc) + ") = " + ph.toFixed(2)
+          );
+
+        return { categoryId: "weak_acid_dilution", categoryLabel: "Weak acid with dilution", question: question, answer: ph, workingHtml: workingHtml };
+      }
+
+      // 7. Weak acid with solid strong base (NaOH mass 1–20 g)
+      function genWeakAcidSolidStrongBase() {
+        const wa = randomChoice(WEAK_ACIDS);
+        const vol = randomVol();
+        const conc = randomConc();
+        const mass = randomWeakAcidSolidBaseMass();
+        const vDm3 = vol / 1000;
+        const nAcid = conc * vDm3;
+        const nBase = mass / MR_NAOH;
+
+        const question =
+          "Calculate the pH when " + vol + " ml of " + fmtConc(conc) + " M of " + wa.name +
+          " with Ka of " + wa.kaDisplay + " is mixed with " + mass + " g of Sodium Hydroxide";
+
+        let workingHtml =
+          buildStepHtml(
+            1,
+            "Calculate initial moles of weak acid (HA)",
+            "Initial moles of weak acid = Concentration of weak acid × (Volume in ml ÷ 1000)",
+            "n(HA) = " + fmtConc(conc) + " × (" + vol + " ÷ 1000) = " + fmtNum(nAcid) + " mol"
+          ) +
+          buildStepHtml(
+            2,
+            "Calculate moles of solid Sodium Hydroxide (OH⁻)",
+            "Moles of NaOH = Mass of NaOH ÷ Molar mass of NaOH (Mr = 40.0 g mol⁻¹)",
+            "n(OH⁻) = " + mass + " ÷ 40.0 = " + fmtNum(nBase) + " mol"
+          );
+
+        let ph;
+        const diff = nAcid - nBase;
+
+        if (Math.abs(diff) < 1e-9) {
+          // Exact equivalence: conjugate base hydrolysis
+          const cSalt = nAcid / vDm3;
+          const kb = KW / wa.ka;
+          const ohConc = Math.sqrt(kb * cSalt);
+          const hConc = KW / ohConc;
+          ph = -Math.log10(hConc);
+
+          workingHtml +=
+            buildDecisionHtml(
+              "Why a conjugate base hydrolysis (equivalence) calculation is needed:",
+              "Moles of weak acid (" + fmtNum(nAcid) + " mol) exactly equal moles of strong base (" + fmtNum(nBase) + " mol). " +
+              "All weak acid and NaOH react to form only the conjugate base (" + wa.saltName + ") in solution. " +
+              "Because the conjugate base is a weak base, it hydrolyses water (A⁻ + H₂O ⇌ HA + OH⁻), producing an alkaline pH > 7."
+            ) +
+            buildStepHtml(
+              3,
+              "Calculate concentration of conjugate base formed",
+              "Concentration of conjugate base = Moles of conjugate base formed ÷ Volume in dm³",
+              "[A⁻] = " + fmtNum(nAcid) + " ÷ " + fmtDm3(vol) + " = " + fmtNum(cSalt) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              4,
+              "Calculate base dissociation constant Kb of the conjugate base",
+              "Base dissociation constant Kb = Ionic product of water (Kw) ÷ Acid dissociation constant (Ka)",
+              "Kb = (1.0 × 10^(-14)) ÷ " + fmtNum(wa.ka) + " = " + fmtNum(kb)
+            ) +
+            buildStepHtml(
+              5,
+              "Calculate concentration of OH⁻ ions from hydrolysis",
+              "Concentration of OH⁻ = √(Kb × Concentration of conjugate base)",
+              "[OH⁻] = √(" + fmtNum(kb) + " × " + fmtNum(cSalt) + ") = " + fmtNum(ohConc) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              6,
+              "Calculate concentration of H⁺ ions and pH",
+              "Concentration of H⁺ = Kw ÷ Concentration of OH⁻;  pH = −log₁₀(concentration of H⁺)",
+              "[H⁺] = (1.0 × 10^(-14)) ÷ " + fmtNum(ohConc) + " = " + fmtNum(hConc) + " mol dm⁻³ → pH = " + ph.toFixed(2)
+            );
+        } else if (diff > 0) {
+          // Acidic buffer
+          const nHaRem = diff;
+          const nSalt = nBase;
+          const hConc = wa.ka * (nHaRem / nSalt);
+          ph = -Math.log10(hConc);
+
+          workingHtml +=
+            buildDecisionHtml(
+              "Why an acidic buffer calculation is needed:",
+              "Moles of weak acid (" + fmtNum(nAcid) + " mol) are greater than moles of strong base (" + fmtNum(nBase) + " mol). " +
+              "All NaOH is completely consumed to form the conjugate base (" + wa.saltName + "), while excess weak acid remains. " +
+              "Having both a weak acid and its conjugate base in the same solution forms an acidic buffer, so we use the Ka buffer expression."
+            ) +
+            buildStepHtml(
+              3,
+              "Calculate remaining moles of weak acid and moles of conjugate base formed",
+              "Remaining moles of weak acid = Initial moles of acid − Moles of NaOH;  Moles of conjugate base formed = Moles of NaOH",
+              "n(HA remaining) = " + fmtNum(nAcid) + " − " + fmtNum(nBase) + " = " + fmtNum(nHaRem) + " mol;  n(A⁻ formed) = " + fmtNum(nSalt) + " mol"
+            ) +
+            buildStepHtml(
+              4,
+              "Calculate concentration of H⁺ ions (volume cancels in the ratio)",
+              "Concentration of H⁺ = Ka × (Remaining moles of weak acid ÷ Moles of conjugate base)",
+              "[H⁺] = " + fmtNum(wa.ka) + " × (" + fmtNum(nHaRem) + " ÷ " + fmtNum(nSalt) + ") = " + fmtNum(hConc) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              5,
+              "Calculate pH",
+              "pH = −log₁₀(concentration of H⁺ ions)",
+              "pH = −log₁₀(" + fmtNum(hConc) + ") = " + ph.toFixed(2)
+            );
+        } else {
+          // Excess strong base
+          const nExcessOh = -diff;
+          const ohConc = nExcessOh / vDm3;
+          const hConc = KW / ohConc;
+          ph = -Math.log10(hConc);
+
+          workingHtml +=
+            buildDecisionHtml(
+              "Why an excess strong base (Kw) calculation is needed:",
+              "Moles of strong base (" + fmtNum(nBase) + " mol) are greater than moles of weak acid (" + fmtNum(nAcid) + " mol). " +
+              "All weak acid is completely neutralised, leaving unreacted strong base (OH⁻). Because OH⁻ from excess NaOH is far stronger than the conjugate base, the excess [OH⁻] determines the pH."
+            ) +
+            buildStepHtml(
+              3,
+              "Calculate moles of excess OH⁻ ions",
+              "Moles of excess OH⁻ = Moles of NaOH − Initial moles of weak acid",
+              "n(excess OH⁻) = " + fmtNum(nBase) + " − " + fmtNum(nAcid) + " = " + fmtNum(nExcessOh) + " mol"
+            ) +
+            buildStepHtml(
+              4,
+              "Calculate concentration of excess OH⁻ ions (volume unchanged by solid addition)",
+              "Concentration of excess OH⁻ = Moles of excess OH⁻ ÷ Volume in dm³",
+              "[OH⁻] = " + fmtNum(nExcessOh) + " ÷ " + fmtDm3(vol) + " = " + fmtNum(ohConc) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              5,
+              "Calculate concentration of H⁺ ions using Kw",
+              "Concentration of H⁺ = Ionic product of water (Kw) ÷ Concentration of OH⁻",
+              "[H⁺] = (1.0 × 10^(-14)) ÷ " + fmtNum(ohConc) + " = " + fmtNum(hConc) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              6,
+              "Calculate pH",
+              "pH = −log₁₀(concentration of H⁺ ions)",
+              "pH = −log₁₀(" + fmtNum(hConc) + ") = " + ph.toFixed(2)
+            );
+        }
+
+        return { categoryId: "weak_acid_solid_base", categoryLabel: "Weak acid with solid strong base", question: question, answer: ph, workingHtml: workingHtml };
+      }
+
+      // 8. Weak acid with aqueous strong base (NaOH vol 100–700 ml, conc 0.1–1.0 M)
+      function genWeakAcidAqStrongBase() {
+        const wa = randomChoice(WEAK_ACIDS);
+        const vAcid = randomVol();
+        const cAcid = randomConc();
+        const vBase = randomWeakAcidAqBaseVol();
+        const cBase = randomWeakAcidAqBaseConc();
+
+        const nAcid = cAcid * (vAcid / 1000);
+        const nBase = cBase * (vBase / 1000);
+        const vTotalMl = vAcid + vBase;
+        const vTotalDm3 = vTotalMl / 1000;
+
+        const question =
+          "Calculate the pH when " + vAcid + " ml of " + fmtConc(cAcid) + " M of " + wa.name +
+          " with Ka of " + wa.kaDisplay + " is mixed with " + vBase + " ml of " + fmtConc(cBase) + " M of Sodium Hydroxide";
+
+        let workingHtml =
+          buildStepHtml(
+            1,
+            "Calculate initial moles of weak acid (HA)",
+            "Initial moles of weak acid = Concentration of weak acid × (Volume of acid in ml ÷ 1000)",
+            "n(HA) = " + fmtConc(cAcid) + " × (" + vAcid + " ÷ 1000) = " + fmtNum(nAcid) + " mol"
+          ) +
+          buildStepHtml(
+            2,
+            "Calculate moles of aqueous Sodium Hydroxide (OH⁻)",
+            "Moles of NaOH = Concentration of NaOH × (Volume of NaOH in ml ÷ 1000)",
+            "n(OH⁻) = " + fmtConc(cBase) + " × (" + vBase + " ÷ 1000) = " + fmtNum(nBase) + " mol"
+          ) +
+          buildStepHtml(
+            3,
+            "Calculate total volume of the mixture",
+            "Total volume = Volume of acid + Volume of base",
+            "Total volume = " + vAcid + " ml + " + vBase + " ml = " + vTotalMl + " ml (" + fmtDm3(vTotalMl) + " dm³)"
+          );
+
+        let ph;
+        const diff = nAcid - nBase;
+
+        if (Math.abs(diff) < 1e-9) {
+          const cSalt = nAcid / vTotalDm3;
+          const kb = KW / wa.ka;
+          const ohConc = Math.sqrt(kb * cSalt);
+          const hConc = KW / ohConc;
+          ph = -Math.log10(hConc);
+
+          workingHtml +=
+            buildDecisionHtml(
+              "Why a conjugate base hydrolysis (equivalence) calculation is needed:",
+              "Moles of weak acid (" + fmtNum(nAcid) + " mol) equal moles of NaOH (" + fmtNum(nBase) + " mol). " +
+              "Complete neutralisation leaves only the weak conjugate base (" + wa.saltName + ") in the combined volume, which hydrolyses water to produce OH⁻ ions."
+            ) +
+            buildStepHtml(
+              4,
+              "Calculate concentration of conjugate base in the total volume",
+              "Concentration of conjugate base = Moles of conjugate base formed ÷ Total volume in dm³",
+              "[A⁻] = " + fmtNum(nAcid) + " ÷ " + fmtDm3(vTotalMl) + " = " + fmtNum(cSalt) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              5,
+              "Calculate Kb of the conjugate base",
+              "Base dissociation constant Kb = Kw ÷ Ka",
+              "Kb = (1.0 × 10^(-14)) ÷ " + fmtNum(wa.ka) + " = " + fmtNum(kb)
+            ) +
+            buildStepHtml(
+              6,
+              "Calculate concentration of OH⁻ ions from hydrolysis",
+              "Concentration of OH⁻ = √(Kb × Concentration of conjugate base)",
+              "[OH⁻] = √(" + fmtNum(kb) + " × " + fmtNum(cSalt) + ") = " + fmtNum(ohConc) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              7,
+              "Calculate concentration of H⁺ ions and pH",
+              "Concentration of H⁺ = Kw ÷ Concentration of OH⁻;  pH = −log₁₀(concentration of H⁺)",
+              "[H⁺] = (1.0 × 10^(-14)) ÷ " + fmtNum(ohConc) + " = " + fmtNum(hConc) + " mol dm⁻³ → pH = " + ph.toFixed(2)
+            );
+        } else if (diff > 0) {
+          const nHaRem = diff;
+          const nSalt = nBase;
+          const hConc = wa.ka * (nHaRem / nSalt);
+          ph = -Math.log10(hConc);
+
+          workingHtml +=
+            buildDecisionHtml(
+              "Why an acidic buffer calculation is needed:",
+              "Moles of weak acid (" + fmtNum(nAcid) + " mol) are greater than moles of NaOH (" + fmtNum(nBase) + " mol). " +
+              "All NaOH reacts to produce conjugate base (" + wa.saltName + "), while excess weak acid remains, creating an acidic buffer."
+            ) +
+            buildStepHtml(
+              4,
+              "Calculate remaining moles of weak acid and moles of conjugate base formed",
+              "Remaining moles of weak acid = Initial moles of weak acid − Moles of NaOH;  Moles of conjugate base = Moles of NaOH",
+              "n(HA remaining) = " + fmtNum(nAcid) + " − " + fmtNum(nBase) + " = " + fmtNum(nHaRem) + " mol;  n(A⁻ formed) = " + fmtNum(nSalt) + " mol"
+            ) +
+            buildStepHtml(
+              5,
+              "Calculate concentration of H⁺ ions (total volume cancels in the ratio)",
+              "Concentration of H⁺ = Ka × (Remaining moles of weak acid ÷ Moles of conjugate base)",
+              "[H⁺] = " + fmtNum(wa.ka) + " × (" + fmtNum(nHaRem) + " ÷ " + fmtNum(nSalt) + ") = " + fmtNum(hConc) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              6,
+              "Calculate pH",
+              "pH = −log₁₀(concentration of H⁺ ions)",
+              "pH = −log₁₀(" + fmtNum(hConc) + ") = " + ph.toFixed(2)
+            );
+        } else {
+          const nExcessOh = -diff;
+          const ohConc = nExcessOh / vTotalDm3;
+          const hConc = KW / ohConc;
+          ph = -Math.log10(hConc);
+
+          workingHtml +=
+            buildDecisionHtml(
+              "Why an excess strong base (Kw) calculation is needed:",
+              "Moles of NaOH (" + fmtNum(nBase) + " mol) exceed moles of weak acid (" + fmtNum(nAcid) + " mol). " +
+              "All weak acid is neutralised and excess strong base (OH⁻) remains in the total volume, dominating the pH."
+            ) +
+            buildStepHtml(
+              4,
+              "Calculate moles of excess OH⁻ ions",
+              "Moles of excess OH⁻ = Moles of NaOH − Initial moles of weak acid",
+              "n(excess OH⁻) = " + fmtNum(nBase) + " − " + fmtNum(nAcid) + " = " + fmtNum(nExcessOh) + " mol"
+            ) +
+            buildStepHtml(
+              5,
+              "Calculate concentration of excess OH⁻ ions in the total volume",
+              "Concentration of excess OH⁻ = Moles of excess OH⁻ ÷ Total volume in dm³",
+              "[OH⁻] = " + fmtNum(nExcessOh) + " ÷ " + fmtDm3(vTotalMl) + " = " + fmtNum(ohConc) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              6,
+              "Calculate concentration of H⁺ ions using Kw",
+              "Concentration of H⁺ = Ionic product of water (Kw) ÷ Concentration of OH⁻",
+              "[H⁺] = (1.0 × 10^(-14)) ÷ " + fmtNum(ohConc) + " = " + fmtNum(hConc) + " mol dm⁻³"
+            ) +
+            buildStepHtml(
+              7,
+              "Calculate pH",
+              "pH = −log₁₀(concentration of H⁺ ions)",
+              "pH = −log₁₀(" + fmtNum(hConc) + ") = " + ph.toFixed(2)
+            );
+        }
+
+        return { categoryId: "weak_acid_aq_base", categoryLabel: "Weak acid with aqueous strong base", question: question, answer: ph, workingHtml: workingHtml };
+      }
+
+      // 9. Weak acid with solid conjugate base
+      function genWeakAcidSolidConjBase() {
+        const wa = randomChoice(WEAK_ACIDS);
+        const vol = randomVol();
+        const conc = randomConc();
+        const mass = randomSolidConjMass();
+        const vDm3 = vol / 1000;
+        const nAcid = conc * vDm3;
+        const nSalt = mass / wa.saltMr;
+        const hConc = wa.ka * (nAcid / nSalt);
+        const ph = -Math.log10(hConc);
+
+        const question =
+          "Calculate the pH when " + vol + " ml of " + fmtConc(conc) + " M of " + wa.name +
+          " with Ka of " + wa.kaDisplay + " is mixed with " + mass + " g of " + wa.saltName;
+
+        const workingHtml =
+          buildDecisionHtml(
+            "Why a direct acidic buffer calculation is used:",
+            "Mixing a weak acid (" + wa.name + ") directly with its solid conjugate base salt (" + wa.saltName + ", " + wa.saltFormula + ") creates an acidic buffer immediately without neutralisation."
+          ) +
+          buildStepHtml(
+            1,
+            "Calculate moles of weak acid (HA)",
+            "Moles of weak acid = Concentration of weak acid × (Volume in ml ÷ 1000)",
+            "n(HA) = " + fmtConc(conc) + " × (" + vol + " ÷ 1000) = " + fmtNum(nAcid) + " mol"
+          ) +
+          buildStepHtml(
+            2,
+            "Calculate moles of solid conjugate base salt (" + wa.saltFormula + ")",
+            "Moles of conjugate base = Mass of salt ÷ Molar mass of " + wa.saltName + " (Mr = " + wa.saltMr.toFixed(1) + " g mol⁻¹)",
+            "n(A⁻) = " + mass + " ÷ " + wa.saltMr.toFixed(1) + " = " + fmtNum(nSalt) + " mol"
+          ) +
+          buildStepHtml(
+            3,
+            "Calculate concentration of H⁺ ions using the buffer equation (volume cancels)",
+            "Concentration of H⁺ = Ka × (Moles of weak acid ÷ Moles of conjugate base)",
+            "[H⁺] = " + fmtNum(wa.ka) + " × (" + fmtNum(nAcid) + " ÷ " + fmtNum(nSalt) + ") = " + fmtNum(hConc) + " mol dm⁻³"
+          ) +
+          buildStepHtml(
+            4,
+            "Calculate pH",
+            "pH = −log₁₀(concentration of H⁺ ions)",
+            "pH = −log₁₀(" + fmtNum(hConc) + ") = " + ph.toFixed(2)
+          );
+
+        return { categoryId: "weak_acid_solid_conj", categoryLabel: "Weak acid with solid conjugate base", question: question, answer: ph, workingHtml: workingHtml };
+      }
+
+      // 10. Weak acid with aqueous conjugate base
+      function genWeakAcidAqConjBase() {
+        const wa = randomChoice(WEAK_ACIDS);
+        const vAcid = randomVol();
+        const cAcid = randomConc();
+        const vSalt = randomVol();
+        const cSalt = randomConc();
+
+        const nAcid = cAcid * (vAcid / 1000);
+        const nSalt = cSalt * (vSalt / 1000);
+        const hConc = wa.ka * (nAcid / nSalt);
+        const ph = -Math.log10(hConc);
+
+        const question =
+          "Calculate the pH when " + vAcid + " ml of " + fmtConc(cAcid) + " M of " + wa.name +
+          " with Ka of " + wa.kaDisplay + " is mixed with " + vSalt + " ml of " + fmtConc(cSalt) + " M of " + wa.saltName;
+
+        const workingHtml =
+          buildDecisionHtml(
+            "Why a direct acidic buffer calculation is used:",
+            "Mixing a solution of weak acid (" + wa.name + ") directly with a solution of its conjugate base (" + wa.saltName + ") produces an acidic buffer. Because both species share the same total mixture volume, the ratio of concentrations equals the ratio of moles."
+          ) +
+          buildStepHtml(
+            1,
+            "Calculate moles of weak acid (HA)",
+            "Moles of weak acid = Concentration of weak acid × (Volume of acid in ml ÷ 1000)",
+            "n(HA) = " + fmtConc(cAcid) + " × (" + vAcid + " ÷ 1000) = " + fmtNum(nAcid) + " mol"
+          ) +
+          buildStepHtml(
+            2,
+            "Calculate moles of aqueous conjugate base (A⁻)",
+            "Moles of conjugate base = Concentration of salt × (Volume of salt in ml ÷ 1000)",
+            "n(A⁻) = " + fmtConc(cSalt) + " × (" + vSalt + " ÷ 1000) = " + fmtNum(nSalt) + " mol"
+          ) +
+          buildStepHtml(
+            3,
+            "Calculate concentration of H⁺ ions using the buffer equation (total volume cancels)",
+            "Concentration of H⁺ = Ka × (Moles of weak acid ÷ Moles of conjugate base)",
+            "[H⁺] = " + fmtNum(wa.ka) + " × (" + fmtNum(nAcid) + " ÷ " + fmtNum(nSalt) + ") = " + fmtNum(hConc) + " mol dm⁻³"
+          ) +
+          buildStepHtml(
+            4,
+            "Calculate pH",
+            "pH = −log₁₀(concentration of H⁺ ions)",
+            "pH = −log₁₀(" + fmtNum(hConc) + ") = " + ph.toFixed(2)
+          );
+
+        return { categoryId: "weak_acid_aq_conj", categoryLabel: "Weak acid with aqueous conjugate base", question: question, answer: ph, workingHtml: workingHtml };
+      }
+
+      // 11. Strong base
+      function genStrongBase() {
+        const vol = randomVol();
+        const conc = randomConc();
+        const hConc = KW / conc;
+        const ph = -Math.log10(hConc);
+
+        const question = "Calculate the pH of " + vol + " ml of " + fmtConc(conc) + " M of Sodium Hydroxide";
+
+        const workingHtml =
+          buildStepHtml(
+            1,
+            "Identify the hydroxide ion concentration",
+            "Concentration of OH⁻ ions = Concentration of strong monobasic alkali (complete dissociation; volume does not change concentration)",
+            "[OH⁻] = " + fmtConc(conc) + " mol dm⁻³"
+          ) +
+          buildStepHtml(
+            2,
+            "Calculate concentration of H⁺ ions using Kw",
+            "Concentration of H⁺ = Ionic product of water (Kw) ÷ Concentration of OH⁻",
+            "[H⁺] = (1.0 × 10^(-14)) ÷ " + fmtConc(conc) + " = " + fmtNum(hConc) + " mol dm⁻³"
+          ) +
+          buildStepHtml(
+            3,
+            "Calculate pH",
+            "pH = −log₁₀(concentration of H⁺ ions)",
+            "pH = −log₁₀(" + fmtNum(hConc) + ") = " + ph.toFixed(2)
+          );
+
+        return { categoryId: "strong_base", categoryLabel: "Strong base", question: question, answer: ph, workingHtml: workingHtml };
+      }
+
+      // 12. Strong base with dilution
+      function genStrongBaseDilution() {
+        const v1 = randomVol();
+        const c1 = randomConc();
+        const vWater = randomVol();
+        const vTotal = v1 + vWater;
+        const ohConc = (c1 * v1) / vTotal;
+        const hConc = KW / ohConc;
+        const ph = -Math.log10(hConc);
+
+        const question =
+          "Calculate the pH when " + v1 + " ml of " + fmtConc(c1) + " M of Sodium Hydroxide is mixed with " +
+          vWater + " ml of water";
+
+        const workingHtml =
+          buildStepHtml(
+            1,
+            "Calculate total volume after dilution",
+            "Total volume = Volume of Sodium Hydroxide + Volume of water",
+            "Total volume = " + v1 + " ml + " + vWater + " ml = " + vTotal + " ml (" + fmtDm3(vTotal) + " dm³)"
+          ) +
+          buildStepHtml(
+            2,
+            "Calculate diluted concentration of OH⁻ ions",
+            "New concentration of OH⁻ = (Initial concentration × Initial volume) ÷ Total volume",
+            "[OH⁻] = (" + fmtConc(c1) + " × " + v1 + ") ÷ " + vTotal + " = " + fmtNum(ohConc) + " mol dm⁻³"
+          ) +
+          buildStepHtml(
+            3,
+            "Calculate concentration of H⁺ ions using Kw",
+            "Concentration of H⁺ = Ionic product of water (Kw) ÷ Concentration of OH⁻",
+            "[H⁺] = (1.0 × 10^(-14)) ÷ " + fmtNum(ohConc) + " = " + fmtNum(hConc) + " mol dm⁻³"
+          ) +
+          buildStepHtml(
+            4,
+            "Calculate pH",
+            "pH = −log₁₀(concentration of H⁺ ions)",
+            "pH = −log₁₀(" + fmtNum(hConc) + ") = " + ph.toFixed(2)
+          );
+
+        return { categoryId: "strong_base_dilution", categoryLabel: "Strong base with dilution", question: question, answer: ph, workingHtml: workingHtml };
+      }
+
+      function generateQuestionForCategory(categoryId) {
+        switch (categoryId) {
+          case "strong_acid": return genStrongAcid();
+          case "strong_acid_dilution": return genStrongAcidDilution();
+          case "strong_acid_solid_base": return genStrongAcidSolidStrongBase();
+          case "strong_acid_aq_base": return genStrongAcidAqStrongBase();
+          case "weak_acid": return genWeakAcid();
+          case "weak_acid_dilution": return genWeakAcidDilution();
+          case "weak_acid_solid_base": return genWeakAcidSolidStrongBase();
+          case "weak_acid_aq_base": return genWeakAcidAqStrongBase();
+          case "weak_acid_solid_conj": return genWeakAcidSolidConjBase();
+          case "weak_acid_aq_conj": return genWeakAcidAqConjBase();
+          case "strong_base": return genStrongBase();
+          case "strong_base_dilution": return genStrongBaseDilution();
+          default: return genStrongAcid();
+        }
+      }
+
+      /* =======================================================================
+         Timer Management (Session + Per-Question Split + Pause/Resume)
+         ======================================================================= */
+      function getCurrentElapsed() {
+        const t = state.timer;
+        const delta = (t.isRunning && !t.isPaused) ? (Date.now() - t.lastTickTs) : 0;
+        return {
+          sessionMs: t.sessionElapsedMs + delta,
+          splitMs: t.splitElapsedMs + delta
+        };
+      }
+
+      function renderTimerDisplay() {
+        const elapsed = getCurrentElapsed();
+        dom.timerSession.textContent = formatDuration(elapsed.sessionMs);
+        dom.timerSplit.textContent = formatDuration(elapsed.splitMs);
+
+        if (state.timer.isPaused) {
+          dom.timerSession.classList.add("paused");
+          dom.timerSplit.classList.add("paused");
+          dom.btnPause.textContent = "Resume";
+        } else {
+          dom.timerSession.classList.remove("paused");
+          dom.timerSplit.classList.remove("paused");
+          dom.btnPause.textContent = "Pause";
+        }
+
+        dom.btnPause.disabled = !state.timer.isRunning;
+      }
+
+      function clearTimerInterval() {
+        if (state.timer.intervalId !== null) {
+          clearInterval(state.timer.intervalId);
+          state.timer.intervalId = null;
+        }
+      }
+
+      function startQuestionTimer() {
+        const t = state.timer;
+        // Commit any active elapsed time into session total before resetting split
+        if (t.isRunning && !t.isPaused) {
+          t.sessionElapsedMs += Date.now() - t.lastTickTs;
+        }
+        clearTimerInterval();
+        t.splitElapsedMs = 0;
+        t.lastTickTs = Date.now();
+        t.isRunning = true;
+        t.isPaused = false;
+        t.intervalId = setInterval(renderTimerDisplay, 200);
+        renderTimerDisplay();
+      }
+
+      function stopQuestionTimer() {
+        const t = state.timer;
+        if (t.isRunning && !t.isPaused) {
+          const delta = Date.now() - t.lastTickTs;
+          t.sessionElapsedMs += delta;
+          t.splitElapsedMs += delta;
+        }
+        clearTimerInterval();
+        t.isRunning = false;
+        t.isPaused = false;
+        renderTimerDisplay();
+        return t.splitElapsedMs;
+      }
+
+      function handleTogglePause() {
+        const t = state.timer;
+        if (!t.isRunning) return;
+
+        if (!t.isPaused) {
+          const delta = Date.now() - t.lastTickTs;
+          t.sessionElapsedMs += delta;
+          t.splitElapsedMs += delta;
+          t.isPaused = true;
+          clearTimerInterval();
+        } else {
+          t.lastTickTs = Date.now();
+          t.isPaused = false;
+          clearTimerInterval();
+          t.intervalId = setInterval(renderTimerDisplay, 200);
+        }
+        renderTimerDisplay();
+      }
+
+      function resetTimers() {
+        clearTimerInterval();
+        state.timer.sessionElapsedMs = 0;
+        state.timer.splitElapsedMs = 0;
+        state.timer.lastTickTs = 0;
+        state.timer.isRunning = false;
+        state.timer.isPaused = false;
+        renderTimerDisplay();
+      }
+
+      /* =======================================================================
+         UI Helpers & Category Toggles Rendering
+         ======================================================================= */
+      function showWarning(msg) {
+        dom.warningBanner.textContent = msg;
+        dom.warningBanner.classList.add("visible");
+      }
+
+      function hideWarning() {
+        dom.warningBanner.textContent = "";
+        dom.warningBanner.classList.remove("visible");
+      }
+
+      function updateSessionBadge() {
+        const total = state.sessionHistory.length;
+        const correct = state.sessionHistory.filter(function (h) { return h.status === "correct"; }).length;
+        const attempted = state.sessionHistory.filter(function (h) { return h.status !== "skipped"; }).length;
+        if (total === 0) {
+          dom.sessionCountBadge.textContent = "Session: 0 completed";
+        } else {
+          dom.sessionCountBadge.textContent =
+            "Session: " + attempted + " answered (" + correct + " correct)";
+        }
+      }
+
+      function updateCategoryBadgeVisibility() {
+        if (state.currentQuestion && dom.toggleShowType.checked) {
+          dom.categoryBadge.classList.remove("hidden");
+        } else {
+          dom.categoryBadge.classList.add("hidden");
+        }
+      }
+
+      function renderCategoryToggles() {
+        dom.categoryGrid.innerHTML = "";
+        CATEGORIES.forEach(function (cat) {
+          const isChecked = state.selectedCategories.has(cat.id);
+          const label = document.createElement("label");
+          label.className = "toggle-tile" + (isChecked ? " active" : "");
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.value = cat.id;
+          checkbox.checked = isChecked;
+
+          checkbox.addEventListener("change", function () {
+            if (checkbox.checked) {
+              state.selectedCategories.add(cat.id);
+              label.classList.add("active");
+            } else {
+              state.selectedCategories.delete(cat.id);
+              label.classList.remove("active");
+            }
+            hideWarning();
+          });
+
+          const text = document.createElement("span");
+          text.textContent = cat.label;
+
+          label.appendChild(checkbox);
+          label.appendChild(text);
+          dom.categoryGrid.appendChild(label);
+        });
+      }
+
+      /* =======================================================================
+         Core Interaction Handlers
+         ======================================================================= */
+      function displayNewQuestion() {
+        hideWarning();
+        const activeIds = Array.from(state.selectedCategories);
+        if (activeIds.length === 0) {
+          showWarning("Please select at least one question category above before generating a question.");
+          return;
+        }
+
+        const chosenCategoryId = randomChoice(activeIds);
+        const q = generateQuestionForCategory(chosenCategoryId);
+
+        state.currentQuestion = q;
+        state.isSubmitted = false;
+
+        dom.categoryBadge.textContent = q.categoryLabel;
+        updateCategoryBadgeVisibility();
+        dom.questionText.textContent = q.question;
+
+        dom.workingInput.value = "";
+        dom.workingInput.disabled = false;
+        dom.answerInput.value = "";
+        dom.answerInput.disabled = false;
+        dom.btnSubmit.disabled = false;
+        dom.btnSkip.disabled = false;
+
+        dom.feedbackBanner.className = "feedback-banner hidden";
+        dom.feedbackBanner.textContent = "";
+        dom.workedSolutionCard.classList.add("hidden");
+        dom.workedSolutionBody.innerHTML = "";
+
+        dom.questionCard.classList.remove("hidden");
+        startQuestionTimer();
+        dom.answerInput.focus();
+      }
+
+      function handleGenerate() {
+        displayNewQuestion();
+      }
+
+      function handleSkip() {
+        hideWarning();
+        if (state.selectedCategories.size === 0) {
+          showWarning("Please select at least one question category above.");
+          return;
+        }
+
+        // If skipping an unsubmitted question, record it as skipped in session history
+        if (state.currentQuestion && !state.isSubmitted) {
+          const splitMs = stopQuestionTimer();
+          state.sessionHistory.push({
+            index: state.sessionHistory.length + 1,
+            categoryId: state.currentQuestion.categoryId,
+            categoryLabel: state.currentQuestion.categoryLabel,
+            question: state.currentQuestion.question,
+            studentWorking: dom.workingInput.value.trim(),
+            studentAnswer: null,
+            correctAnswer: state.currentQuestion.answer,
+            status: "skipped",
+            splitMs: splitMs,
+            workingHtml: state.currentQuestion.workingHtml
+          });
+          updateSessionBadge();
+        }
+
+        displayNewQuestion();
+      }
+
+      function handleSubmit() {
+        hideWarning();
+        if (!state.currentQuestion || state.isSubmitted) return;
+
+        const raw = dom.answerInput.value.trim();
+        if (raw === "") {
+          showWarning("Please enter a numerical pH value before submitting your answer.");
+          dom.answerInput.focus();
+          return;
+        }
+
+        const userVal = parseFloat(raw);
+        if (Number.isNaN(userVal)) {
+          showWarning("Please enter a valid number for the pH.");
+          dom.answerInput.focus();
+          return;
+        }
+
+        const splitMs = stopQuestionTimer();
+        const exactPh = state.currentQuestion.answer;
+        const isCorrect = Math.abs(userVal - exactPh) <= PH_TOLERANCE;
+
+        state.isSubmitted = true;
+        dom.answerInput.disabled = true;
+        dom.workingInput.disabled = true;
+        dom.btnSubmit.disabled = true;
+
+        dom.feedbackBanner.classList.remove("hidden", "correct", "incorrect");
+        if (isCorrect) {
+          dom.feedbackBanner.classList.add("correct");
+          dom.feedbackBanner.textContent =
+            "Correct! Your answer of " + userVal.toFixed(2) +
+            " matches the expected pH of " + exactPh.toFixed(2) +
+            " (Time: " + formatDuration(splitMs) + ").";
+        } else {
+          dom.feedbackBanner.classList.add("incorrect");
+          dom.feedbackBanner.textContent =
+            "Incorrect. You entered pH " + userVal.toFixed(2) +
+            ", whereas the correct pH is " + exactPh.toFixed(2) +
+            " (Time: " + formatDuration(splitMs) + "). Review the worked solution below.";
+        }
+
+        // Always show worked solution in green regardless of outcome
+        dom.workedSolutionBody.innerHTML = state.currentQuestion.workingHtml;
+        dom.workedSolutionCard.classList.remove("hidden");
+
+        // Save to session history
+        state.sessionHistory.push({
+          index: state.sessionHistory.length + 1,
+          categoryId: state.currentQuestion.categoryId,
+          categoryLabel: state.currentQuestion.categoryLabel,
+          question: state.currentQuestion.question,
+          studentWorking: dom.workingInput.value.trim(),
+          studentAnswer: userVal,
+          correctAnswer: exactPh,
+          status: isCorrect ? "correct" : "incorrect",
+          splitMs: splitMs,
+          workingHtml: state.currentQuestion.workingHtml
+        });
+        updateSessionBadge();
+      }
+
+      function handleReset() {
+        hideWarning();
+        resetTimers();
+
+        state.currentQuestion = null;
+        state.isSubmitted = false;
+        state.sessionHistory = [];
+
+        // Restore defaults: all categories selected, show question type OFF, include worked answers OFF
+        state.selectedCategories = new Set(CATEGORIES.map(function (c) { return c.id; }));
+        renderCategoryToggles();
+
+        dom.toggleShowType.checked = false;
+        dom.toggleIncludeWorking.checked = false;
+
+        dom.workingInput.value = "";
+        dom.workingInput.disabled = false;
+        dom.answerInput.value = "";
+        dom.answerInput.disabled = false;
+        dom.btnSubmit.disabled = false;
+        dom.btnSkip.disabled = true;
+
+        dom.categoryBadge.classList.add("hidden");
+        dom.feedbackBanner.className = "feedback-banner hidden";
+        dom.workedSolutionCard.classList.add("hidden");
+        dom.workedSolutionBody.innerHTML = "";
+        dom.questionCard.classList.add("hidden");
+
+        closeReportModal();
+        updateSessionBadge();
+      }
+
+      /* =======================================================================
+         Session Report Generation (Preview First -> Print / Save PDF on Click)
+         ======================================================================= */
+      function buildReportHtml() {
+        const includeWorked = dom.toggleIncludeWorking.checked;
+        const history = state.sessionHistory;
+        const elapsed = getCurrentElapsed();
+        const totalSessionMs = elapsed.sessionMs;
+
+        const correctCount = history.filter(function (h) { return h.status === "correct"; }).length;
+        const wrongCount = history.filter(function (h) { return h.status === "incorrect"; }).length;
+        const skippedCount = history.filter(function (h) { return h.status === "skipped"; }).length;
+        const totalCount = history.length;
+
+        const sumSplitMs = history.reduce(function (acc, item) { return acc + item.splitMs; }, 0);
+        const avgTimeMs = totalCount > 0 ? Math.round(sumSplitMs / totalCount) : 0;
+
+        // Selected categories list
+        const selectedLabels = CATEGORIES
+          .filter(function (c) { return state.selectedCategories.has(c.id); })
+          .map(function (c) { return c.label; });
+
+        // Per-category breakdown
+        const breakdownMap = {};
+        CATEGORIES.forEach(function (c) {
+          breakdownMap[c.id] = { label: c.label, correct: 0, incorrect: 0, skipped: 0, total: 0 };
+        });
+
+        history.forEach(function (item) {
+          const entry = breakdownMap[item.categoryId];
+          if (entry) {
+            entry.total += 1;
+            if (item.status === "correct") entry.correct += 1;
+            else if (item.status === "incorrect") entry.incorrect += 1;
+            else entry.skipped += 1;
+          }
+        });
+
+        let tableRowsHtml = "";
+        CATEGORIES.forEach(function (c) {
+          const b = breakdownMap[c.id];
+          if (b.total > 0) {
+            tableRowsHtml +=
+              "<tr>" +
+                "<td>" + escapeHtml(b.label) + "</td>" +
+                '<td class="num">' + b.correct + "</td>" +
+                '<td class="num">' + b.incorrect + "</td>" +
+                '<td class="num">' + b.skipped + "</td>" +
+                '<td class="num"><strong>' + b.total + "</strong></td>" +
+              "</tr>";
+          }
+        });
+
+        const nowStr = new Date().toLocaleString();
+
+        let questionsHtml = "";
+        history.forEach(function (item) {
+          const badgeClass = item.status;
+          const badgeText =
+            item.status === "correct" ? "Correct" :
+            item.status === "incorrect" ? "Incorrect" : "Skipped";
+
+          const studentAnsStr = item.studentAnswer !== null ? item.studentAnswer.toFixed(2) : "Not answered (Skipped)";
+          const workText = item.studentWorking
+            ? escapeHtml(item.studentWorking)
+            : "<em>No working entered</em>";
+
+          const workedBlockHtml = includeWorked
+            ? '<div class="report-worked-block">' +
+                '<div class="report-worked-block-title">Worked Solution</div>' +
+                item.workingHtml +
+              "</div>"
+            : "";
+
+          questionsHtml +=
+            '<div class="report-item">' +
+              '<div class="report-item-header">' +
+                "<div><strong>Question " + item.index + "</strong> &middot; " + escapeHtml(item.categoryLabel) + " &middot; Split Time: <strong>" + formatDuration(item.splitMs) + "</strong></div>" +
+                '<span class="report-status-badge ' + badgeClass + '">' + badgeText + "</span>" +
+              "</div>" +
+              '<p class="report-item-question">' + escapeHtml(item.question) + "</p>" +
+              '<div class="report-student-work-label">Student Working:</div>' +
+              '<div class="report-student-work">' + workText + "</div>" +
+              '<div class="report-answers-row">' +
+                "<div><strong>Your Answer:</strong> pH " + escapeHtml(studentAnsStr) + "</div>" +
+                "<div><strong>Correct Answer:</strong> pH " + item.correctAnswer.toFixed(2) + "</div>" +
+              "</div>" +
+              workedBlockHtml +
+            "</div>";
+        });
+
+        return (
+          '<div class="report-doc">' +
+            "<h1>Acid &amp; Base pH Calculations &mdash; Session Report</h1>" +
+            '<div class="report-meta">Generated on ' + escapeHtml(nowStr) + " &middot; Worked answers included: <strong>" + (includeWorked ? "Yes" : "No") + "</strong></div>" +
+
+            '<div class="report-summary-box">' +
+              "<h2>Session Summary</h2>" +
+              '<div class="report-kpi-grid">' +
+                '<div class="report-kpi"><div class="report-kpi-label">Total Questions</div><div class="report-kpi-value">' + totalCount + "</div></div>" +
+                '<div class="report-kpi"><div class="report-kpi-label">Correct</div><div class="report-kpi-value">' + correctCount + "</div></div>" +
+                '<div class="report-kpi"><div class="report-kpi-label">Incorrect</div><div class="report-kpi-value">' + wrongCount + "</div></div>" +
+                '<div class="report-kpi"><div class="report-kpi-label">Skipped</div><div class="report-kpi-value">' + skippedCount + "</div></div>" +
+                '<div class="report-kpi"><div class="report-kpi-label">Total Time Taken</div><div class="report-kpi-value">' + formatDuration(totalSessionMs) + "</div></div>" +
+                '<div class="report-kpi"><div class="report-kpi-label">Avg Time / Question</div><div class="report-kpi-value">' + formatDuration(avgTimeMs) + "</div></div>" +
+              "</div>" +
+
+              '<p class="report-selected-types"><strong>Question Types Selected:</strong> ' +
+                (selectedLabels.length > 0 ? escapeHtml(selectedLabels.join(", ")) : "None currently selected") +
+              "</p>" +
+
+              '<table class="report-table">' +
+                "<thead><tr><th>Question Type</th><th class=\"num\">Correct</th><th class=\"num\">Incorrect</th><th class=\"num\">Skipped</th><th class=\"num\">Total</th></tr></thead>" +
+                "<tbody>" + tableRowsHtml + "</tbody>" +
+              "</table>" +
+            "</div>" +
+
+            '<h2 class="report-questions-heading">Completed Questions</h2>' +
+            questionsHtml +
+          "</div>"
+        );
+      }
+
+      /** Open report preview modal WITHOUT auto-opening the print dialog */
+      function handleRunReport() {
+        hideWarning();
+        if (state.sessionHistory.length === 0) {
+          showWarning("Please complete at least one question before running a session report.");
+          return;
+        }
+
+        // Pause active timer while reviewing the report
+        if (state.timer.isRunning && !state.timer.isPaused) {
+          handleTogglePause();
+        }
+
+        const reportHtml = buildReportHtml();
+        dom.reportPreviewBody.innerHTML = reportHtml;
+        dom.reportPrintArea.innerHTML = reportHtml;
+        dom.reportModal.classList.add("visible");
+      }
+
+      function closeReportModal() {
+        dom.reportModal.classList.remove("visible");
+      }
+
+      function handlePrintPdf() {
+        // Refresh print area right before printing in case anything changed
+        dom.reportPrintArea.innerHTML = dom.reportPreviewBody.innerHTML;
+        window.print();
+      }
+
+      /* =======================================================================
+         Event Listeners & Initialisation
+         ======================================================================= */
+      dom.btnSelectAll.addEventListener("click", function () {
+        state.selectedCategories = new Set(CATEGORIES.map(function (c) { return c.id; }));
+        renderCategoryToggles();
+        hideWarning();
+      });
+
+      dom.btnDeselectAll.addEventListener("click", function () {
+        state.selectedCategories.clear();
+        renderCategoryToggles();
+      });
+
+      dom.btnGenerate.addEventListener("click", handleGenerate);
+      dom.btnSkip.addEventListener("click", handleSkip);
+      dom.btnReset.addEventListener("click", handleReset);
+      dom.btnSubmit.addEventListener("click", handleSubmit);
+      dom.btnPause.addEventListener("click", handleTogglePause);
+
+      dom.toggleShowType.addEventListener("change", updateCategoryBadgeVisibility);
+
+      dom.answerInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleSubmit();
+        }
+      });
+
+      dom.btnRunReport.addEventListener("click", handleRunReport);
+      dom.btnCloseReport.addEventListener("click", closeReportModal);
+      dom.btnPrintPdf.addEventListener("click", handlePrintPdf);
+
+      // Close modal when clicking outside the report card or pressing Escape
+      dom.reportModal.addEventListener("click", function (e) {
+        if (e.target === dom.reportModal) {
+          closeReportModal();
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && dom.reportModal.classList.contains("visible")) {
+          closeReportModal();
+        }
+      });
+
+      // Initialise UI on load
+      renderCategoryToggles();
+      renderTimerDisplay();
+      updateSessionBadge();
+    })();
+  </script>
+</body>
+</html>
